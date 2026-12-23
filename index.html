@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batch-Cook Recipes</title>
+<meta name="description" content="High-protein batch-cook recipes with a servings scaler.">
+<style>
+  :root {
+    --bg: #faf6f0; --card: #ffffff; --ink: #2a2420; --muted: #7a6e64; --line: #e9e1d6;
+    --accent: #b8432f; --accent-soft: #f6e3dc; --done: #b9ada2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; line-height: 1.2; }
+  a { color: inherit; }
+  header.site { padding: 28px 20px 8px; max-width: 1100px; margin: 0 auto; }
+  header.site h1 { font-size: 30px; margin: 0 0 4px; }
+  header.site p { margin: 0; color: var(--muted); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px 20px 60px; display: grid; grid-template-columns: 240px 1fr; gap: 28px; }
+  nav.list h3 { font-family: inherit; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; }
+  nav.list a { display: block; padding: 7px 10px; border-radius: 8px; text-decoration: none; font-size: 15px; }
+  nav.list a:hover { background: var(--accent-soft); }
+  nav.list a.active { background: var(--accent); color: #fff; }
+  .mobile-pick { display: none; }
+  main { min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
+  .recipe-head h2 { font-size: 28px; margin: 0 0 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+  .intro { margin: 0 0 18px; }
+  .servings { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; background: var(--accent-soft); border-radius: 12px; margin-bottom: 8px; }
+  .servings label { font-weight: 600; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid #e2c8bd; border-radius: 10px; background: #fff; overflow: hidden; }
+  .stepper button { border: 0; background: none; width: 40px; height: 40px; font-size: 22px; cursor: pointer; color: var(--accent); }
+  .stepper button:hover { background: #fbefea; }
+  .stepper input { width: 52px; height: 40px; border: 0; text-align: center; font-size: 18px; font-weight: 600; -moz-appearance: textfield; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .chips { display: flex; gap: 6px; }
+  .chips button { border: 1px solid #e2c8bd; background: #fff; border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 14px; }
+  .chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .days { color: var(--muted); font-size: 14px; }
+  .note { font-size: 14px; color: #6b4a2f; background: #fff7e6; border: 1px solid #f1dfb8; border-radius: 10px; padding: 10px 12px; margin: 10px 0 0; }
+  h3.section { font-size: 20px; margin: 26px 0 10px; }
+  h4.group { margin: 18px 0 6px; font-size: 15px; color: var(--accent); }
+  table.ing { width: 100%; border-collapse: collapse; }
+  table.ing td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.ing td.amt { width: 150px; font-weight: 600; white-space: nowrap; }
+  table.ing tr { cursor: pointer; }
+  table.ing tr:hover td { background: #fcfaf7; }
+  table.ing tr.got td { color: var(--done); text-decoration: line-through; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  ol.steps { padding-left: 0; list-style: none; counter-reset: s; margin: 0; }
+  ol.steps li { counter-increment: s; position: relative; padding: 0 0 16px 46px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  ol.steps b { display: block; }
+  .tip { border-left: 4px solid var(--accent); padding: 8px 14px; background: #fdf8f5; border-radius: 0 8px 8px 0; margin-top: 8px; }
+  .basics ul { padding-left: 20px; }
+  .basics li { margin-bottom: 8px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 20px 30px; }
+  @media (max-width: 800px) {
+    .wrap { grid-template-columns: 1fr; gap: 12px; }
+    nav.list { display: none; }
+    .mobile-pick { display: block; }
+    .mobile-pick select { width: 100%; font-size: 16px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+    .card { padding: 18px; }
+    .recipe-head h2 { font-size: 24px; }
+    table.ing td.amt { width: 40%; white-space: normal; }
+  }
+  @media print {
+    nav.list, .mobile-pick, .servings .chips, .stepper button, footer { display: none; }
+    body { background: #fff; } .card { border: 0; padding: 0; } .wrap { display: block; }
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <h1>Batch-Cook Recipes</h1>
+  <p>One pot, one pan, high protein. Pick a recipe, set how many meals you want, and the amounts scale.</p>
+</header>
+<div class="wrap">
+  <nav class="list" id="nav" aria-label="Recipes"></nav>
+  <main>
+    <div class="mobile-pick"><select id="pick" aria-label="Choose a recipe"></select></div>
+    <div id="view"></div>
+  </main>
+</div>
+<footer>Protein numbers are approximate, estimated from typical ingredients. Built from Bilal's batch-cook notes.</footer>
+
+<script src="recipes.js"></script>
+<script src="scale.js"></script>
+<script>
+(function () {
+  var R = window.RECIPES, S = window.Scale;
+  var nav = document.getElementById("nav"), pick = document.getElementById("pick"), view = document.getElementById("view");
+  var servingsById = {};
+  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  // Navigation
+  var cats = ["Beef", "Chicken"];
+  var navHtml = '<h3>Start here</h3><a href="#basics" data-id="basics">Kitchen basics</a>';
+  var pickHtml = '<option value="basics">Kitchen basics</option>';
+  cats.forEach(function (c) {
+    navHtml += "<h3>" + c + "</h3>";
+    pickHtml += '<optgroup label="' + c + '">';
+    R.filter(function (r) { return r.cat === c; }).forEach(function (r) {
+      navHtml += '<a href="#' + r.id + '" data-id="' + r.id + '">' + esc(r.name) + "</a>";
+      pickHtml += '<option value="' + r.id + '">' + esc(r.name) + "</option>";
+    });
+    pickHtml += "</optgroup>";
+  });
+  nav.innerHTML = navHtml;
+  pick.innerHTML = pickHtml;
+  pick.addEventListener("change", function () { location.hash = pick.value; });
+
+  function getServings(r) {
+    if (servingsById[r.id]) return servingsById[r.id];
+    var saved = parseInt(store.get("servings:" + r.id), 10);
+    return saved > 0 ? saved : r.base;
+  }
+
+  function renderRecipe(r) {
+    var n = getServings(r), factor = n / r.base;
+    var h = '<article class="card">';
+    h += '<div class="recipe-head"><h2>' + esc(r.name) + "</h2>";
+    h += '<div class="meta"><span>⏱ ' + esc(r.time) + "</span><span>💪 " + esc(r.protein) + " protein per meal</span><span>Original: " + r.base + " meals</span></div>";
+    h += '<p class="intro">' + esc(r.intro) + "</p></div>";
+
+    h += '<div class="servings"><label for="srv">Meals</label>';
+    h += '<span class="stepper"><button type="button" data-d="-1" aria-label="Fewer meals">−</button>';
+    h += '<input id="srv" type="number" min="1" max="24" value="' + n + '" inputmode="numeric">';
+    h += '<button type="button" data-d="1" aria-label="More meals">+</button></span>';
+    h += '<span class="chips">';
+    [2, 4, 6, 8].forEach(function (c) { h += '<button type="button" data-n="' + c + '" class="' + (c === n ? "on" : "") + '">' + c + "</button>"; });
+    h += "</span>";
+    var days = n / 2;
+    h += '<span class="days">≈ ' + S.fmtNum(days) + " day" + (days === 1 ? "" : "s") + " of lunch and dinner</span></div>";
+    if (factor > 1.25) h += '<p class="note">Bigger batch: brown the meat in batches of about 1 lb so it browns instead of steaming, and make sure your pot is big enough. Browning and reducing may take a few minutes longer.</p>';
+
+    h += '<h3 class="section">Ingredients</h3>';
+    r.groups.forEach(function (g) {
+      if (g.title) h += '<h4 class="group">' + esc(g.title) + "</h4>";
+      h += '<table class="ing"><tbody>';
+      g.items.forEach(function (ing) {
+        h += '<tr><td class="amt">' + esc(S.formatAmount(ing, factor)) + "</td><td>" + esc(S.itemText(ing, factor)) + "</td></tr>";
+      });
+      h += "</tbody></table>";
+    });
+    h += '<p class="hint">Tap an ingredient to tick it off as you gather it.</p>';
+
+    h += '<h3 class="section">Method</h3><ol class="steps">';
+    r.steps.forEach(function (s) { h += "<li><b>" + esc(s[0]) + "</b>" + esc(s[1]) + "</li>"; });
+    h += "</ol>";
+    if (factor !== 1) h += '<p class="hint">Amounts mentioned in the steps are for the original ' + r.base + "-meal batch — use the ingredient list above for your amounts.</p>";
+    if (r.tip) h += '<div class="tip"><b>Where beginners go wrong:</b> ' + esc(r.tip) + "</div>";
+    h += "</article>";
+    view.innerHTML = h;
+
+    function setN(v) {
+      v = Math.max(1, Math.min(24, v | 0 || r.base));
+      servingsById[r.id] = v; store.set("servings:" + r.id, v);
+      renderRecipe(r);
+    }
+    view.querySelectorAll(".stepper button").forEach(function (b) {
+      b.addEventListener("click", function () { setN(n + parseInt(b.getAttribute("data-d"), 10)); });
+    });
+    view.querySelectorAll(".chips button").forEach(function (b) {
+      b.addEventListener("click", function () { setN(parseInt(b.getAttribute("data-n"), 10)); });
+    });
+    var input = view.querySelector("#srv");
+    input.addEventListener("change", function () { setN(parseInt(input.value, 10)); });
+    view.querySelectorAll("table.ing tr").forEach(function (tr) {
+      tr.addEventListener("click", function () { tr.classList.toggle("got"); });
+    });
+  }
+
+  function renderBasics() {
+    view.innerHTML = '<article class="card basics"><div class="recipe-head"><h2>Kitchen basics</h2></div>' +
+      '<h3 class="section">Stainless steel and cast iron</h3><ul>' +
+      "<li><b>Preheat first.</b> Heat the empty pan until a drop of water balls up and skitters across the surface, then add oil and food.</li>" +
+      "<li><b>Let it release.</b> Meat sticks at first and lets go once a brown crust forms. Don't pry it.</li>" +
+      "<li><b>Keep the fond.</b> The brown bits on the bottom are flavour: scrape them up with the first liquid that goes in.</li>" +
+      "<li><b>Don't crowd.</b> Brown meat in batches of about 1 lb. Crowded meat steams and turns grey.</li>" +
+      "<li><b>Enameled cast iron:</b> heat it gradually, stay at medium-high or below, and use wooden or silicone tools.</li></ul>" +
+      '<h3 class="section">Seasoning</h3><ul>' +
+      "<li><b>Salt late with broth.</b> Store-bought broth, canned tomatoes and jarred sauces are already salty. Taste at the end.</li>" +
+      "<li><b>Finish with acid.</b> If a dish tastes good but flat, a squeeze of lemon or lime usually fixes it.</li></ul>" +
+      '<h3 class="section">Storage and reheating</h3><ul>' +
+      "<li><b>Cool fast:</b> into the fridge within 2 hours, in shallow containers.</li>" +
+      "<li><b>Fridge:</b> 4 days. <b>Freezer:</b> about 3 months. Leave ½ inch of room at the top and label with the dish and date.</li>" +
+      "<li><b>Freeze portions:</b> 2-cup silicone trays, then pop the blocks into a gallon freezer bag and squeeze out the air.</li>" +
+      "<li><b>Reheat</b> until steaming hot all the way through (165°F / 74°C), with a splash of water. Add toppings and fresh lemon after.</li>" +
+      "<li><b>Rice:</b> spread on a tray to cool and refrigerate within an hour.</li></ul></article>";
+  }
+
+  function route() {
+    var id = (location.hash || "").slice(1) || "basics";
+    var r = R.filter(function (x) { return x.id === id; })[0];
+    if (r) renderRecipe(r); else { id = "basics"; renderBasics(); }
+    nav.querySelectorAll("a").forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-id") === id); });
+    pick.value = id;
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
